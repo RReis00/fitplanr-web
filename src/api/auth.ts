@@ -1,10 +1,10 @@
+import { apiClient } from "@/api/client";
 import type {
   AuthSession,
   AuthUser,
   LoginInput,
   RegisterInput,
 } from "@/features/auth/auth-types";
-import { apiClient } from "@/lib/api/api-client";
 
 type AuthResponse = {
   accessToken: string;

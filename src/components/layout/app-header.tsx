@@ -1,7 +1,6 @@
 import { Menu, Search } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
-import { AppLogo } from "@/components/common/app-logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/features/auth/use-auth";
+import { AppLogo } from "@/pages/sharedComponents/app-logo";
 import { getRouteMeta } from "@/routes/app-routes";
 
 type AppHeaderProps = {

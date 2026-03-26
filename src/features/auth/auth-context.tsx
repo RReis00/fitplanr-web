@@ -1,33 +1,25 @@
 import type { PropsWithChildren } from "react";
-import {
-  createContext,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 
-import { authApi } from "@/features/auth/auth-api";
+import { authApi } from "@/api/auth";
+import { apiClient } from "@/api/client";
 import { authStorage } from "@/features/auth/auth-storage";
 import type {
-  AuthActionResult,
   AuthSession,
   AuthStatus,
   AuthUser,
   LoginInput,
   RegisterInput,
 } from "@/features/auth/auth-types";
-import { apiClient } from "@/lib/api/api-client";
 
 type AuthContextValue = {
   accessToken: string | null;
   isAuthenticated: boolean;
   status: AuthStatus;
   user: AuthUser | null;
-  login: (payload: LoginInput) => Promise<AuthActionResult>;
-  register: (payload: RegisterInput) => Promise<AuthActionResult>;
+  login: (payload: LoginInput) => Promise<void>;
+  register: (payload: RegisterInput) => Promise<void>;
   logout: () => void;
-  refreshUser: () => Promise<AuthUser | null>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -36,7 +28,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [session, setSession] = useState<AuthSession | null>(null);
 
-  const persistSession = useCallback((nextSession: AuthSession | null) => {
+  const saveSession = useCallback((nextSession: AuthSession | null) => {
     setSession(nextSession);
 
     if (nextSession) {
@@ -54,7 +46,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [session?.accessToken]);
 
   useEffect(() => {
-    const bootstrapAuth = async () => {
+    const loadSession = async () => {
       const storedSession = authStorage.getSession();
 
       if (!storedSession?.accessToken) {
@@ -66,64 +58,38 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       try {
         const user = await authApi.getMe();
-        persistSession({
+
+        saveSession({
           accessToken: storedSession.accessToken,
           user,
         });
       } catch {
-        persistSession(null);
+        saveSession(null);
       }
     };
 
-    void bootstrapAuth();
-  }, [persistSession]);
-
-  const refreshUser = useCallback(async () => {
-    if (!session?.accessToken) {
-      persistSession(null);
-      return null;
-    }
-
-    try {
-      const user = await authApi.getMe();
-      persistSession({
-        accessToken: session.accessToken,
-        user,
-      });
-      return user;
-    } catch {
-      persistSession(null);
-      return null;
-    }
-  }, [persistSession, session]);
+    void loadSession();
+  }, [saveSession]);
 
   const login = useCallback(
     async (payload: LoginInput) => {
       const nextSession = await authApi.login(payload);
-      persistSession(nextSession);
-
-      return {
-        message: `Welcome back, ${nextSession.user.firstName}.`,
-      };
+      saveSession(nextSession);
     },
-    [persistSession],
+    [saveSession],
   );
 
   const register = useCallback(
     async (payload: RegisterInput) => {
       const nextSession = await authApi.register(payload);
-      persistSession(nextSession);
-
-      return {
-        message: "Account created successfully.",
-      };
+      saveSession(nextSession);
     },
-    [persistSession],
+    [saveSession],
   );
 
   const logout = useCallback(() => {
-    persistSession(null);
-  }, [persistSession]);
+    saveSession(null);
+  }, [saveSession]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -134,9 +100,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       login,
       register,
       logout,
-      refreshUser,
     }),
-    [login, logout, refreshUser, register, session?.accessToken, session?.user, status],
+    [login, logout, register, session?.accessToken, session?.user, status],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

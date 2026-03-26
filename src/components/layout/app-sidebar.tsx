@@ -1,8 +1,8 @@
 import { NavLink } from "react-router-dom";
 
-import { AppLogo } from "@/components/common/app-logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AppLogo } from "@/pages/sharedComponents/app-logo";
 import { navigationItems } from "@/routes/app-routes";
 
 type AppSidebarProps = {

@@ -1,9 +1,9 @@
 import { Layers3, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/pages/sharedComponents/empty-state";
+import { PageHeader } from "@/pages/sharedComponents/page-header";
 
 export function TemplatesPage() {
   return (

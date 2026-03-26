@@ -1,7 +1,6 @@
 import { CalendarDays, LockKeyhole, Share2 } from "lucide-react";
 import { useParams } from "react-router-dom";
 
-import { AppLogo } from "@/components/common/app-logo";
 import {
   Card,
   CardContent,
@@ -9,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { AppLogo } from "@/pages/sharedComponents/app-logo";
 
 const mockExercises = [
   { name: "Goblet Squat", sets: "4 x 10", note: "Controlo na descida" },

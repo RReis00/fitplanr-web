@@ -5,27 +5,21 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { FieldError } from "@/components/common/field-error";
-import { FormAlert } from "@/components/common/form-alert";
-import { AuthShell } from "@/components/layout/auth-shell";
+import { applyFormApiErrors, getFormErrorMessage } from "@/pages/auth/auth-form-utils";
+import { registerFormSchema, type RegisterFormValues } from "@/pages/auth/auth-form-schemas";
+import { AuthShell } from "@/pages/auth/components/auth-shell";
+import { FieldError } from "@/pages/sharedComponents/field-error";
+import { FormAlert } from "@/pages/sharedComponents/form-alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  applyApiFormErrors,
-  getApiErrorMessage,
-} from "@/features/auth/auth-errors";
-import {
-  registerFormSchema,
-  type RegisterFormValues,
-} from "@/features/auth/auth-schemas";
 import { useAuth } from "@/features/auth/use-auth";
 
 export function RegisterPage() {
   const navigate = useNavigate();
   const { register } = useAuth();
-  const [submitError, setSubmitError] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string>();
 
   const timezone = useMemo(
     () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Lisbon",
@@ -48,7 +42,7 @@ export function RegisterPage() {
     setSubmitError(undefined);
 
     try {
-      const result = await register({
+      await register({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -56,11 +50,11 @@ export function RegisterPage() {
         timezone,
       });
 
-      toast.success(result.message);
+      toast.success("Conta criada com sucesso.");
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      const hasFieldErrors = applyApiFormErrors(error, form.setError);
-      const message = getApiErrorMessage(error, "Unable to create your account right now.");
+      const hasFieldErrors = applyFormApiErrors(error, form.setError);
+      const message = getFormErrorMessage(error, "Nao foi possivel criar a conta.");
 
       if (!hasFieldErrors) {
         setSubmitError(message);
@@ -71,23 +65,11 @@ export function RegisterPage() {
   });
 
   const passwordValue = form.watch("password");
-  const passwordChecklist = [
-    {
-      label: "At least 8 characters",
-      valid: passwordValue.length >= 8,
-    },
-    {
-      label: "One uppercase letter",
-      valid: /[A-Z]/.test(passwordValue),
-    },
-    {
-      label: "One lowercase letter",
-      valid: /[a-z]/.test(passwordValue),
-    },
-    {
-      label: "One number",
-      valid: /[0-9]/.test(passwordValue),
-    },
+  const passwordRules = [
+    { label: "Minimo 8 caracteres", valid: passwordValue.length >= 8 },
+    { label: "Uma letra maiuscula", valid: /[A-Z]/.test(passwordValue) },
+    { label: "Uma letra minuscula", valid: /[a-z]/.test(passwordValue) },
+    { label: "Um numero", valid: /[0-9]/.test(passwordValue) },
   ];
 
   return (
@@ -166,7 +148,7 @@ export function RegisterPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="register-confirm-password">Confirm password</Label>
+              <Label htmlFor="register-confirm-password">Confirmar password</Label>
               <Input
                 id="register-confirm-password"
                 type="password"
@@ -182,13 +164,13 @@ export function RegisterPage() {
             </div>
 
             <div className="grid gap-2 rounded-2xl border border-border bg-card px-4 py-4">
-              {passwordChecklist.map((item) => (
-                <div key={item.label} className="flex items-center gap-2 text-sm">
+              {passwordRules.map((rule) => (
+                <div key={rule.label} className="flex items-center gap-2 text-sm">
                   <CheckCircle2
-                    className={item.valid ? "size-4 text-primary" : "size-4 text-muted-foreground"}
+                    className={rule.valid ? "size-4 text-primary" : "size-4 text-muted-foreground"}
                   />
-                  <span className={item.valid ? "text-foreground" : "text-muted-foreground"}>
-                    {item.label}
+                  <span className={rule.valid ? "text-foreground" : "text-muted-foreground"}>
+                    {rule.label}
                   </span>
                 </div>
               ))}

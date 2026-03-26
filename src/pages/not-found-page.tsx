@@ -1,9 +1,9 @@
 import { ArrowLeft, Home } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { AppLogo } from "@/components/common/app-logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AppLogo } from "@/pages/sharedComponents/app-logo";
 
 export function NotFoundPage() {
   return (

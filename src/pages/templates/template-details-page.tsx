@@ -1,8 +1,8 @@
 import { FileStack } from "lucide-react";
 import { useParams } from "react-router-dom";
 
-import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/common/page-header";
+import { EmptyState } from "@/pages/sharedComponents/empty-state";
+import { PageHeader } from "@/pages/sharedComponents/page-header";
 
 export function TemplateDetailsPage() {
   const { id } = useParams();

@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
-import { LoadingScreen } from "@/components/common/loading-screen";
 import { useAuth } from "@/features/auth/use-auth";
+import { LoadingScreen } from "@/pages/sharedComponents/loading-screen";
 
 export function ProtectedRoute() {
   const location = useLocation();

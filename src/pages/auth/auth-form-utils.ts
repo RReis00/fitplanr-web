@@ -1,8 +1,8 @@
 import type { FieldPath, FieldValues, UseFormSetError } from "react-hook-form";
 
-import { ApiClientError } from "@/lib/api/api-client";
+import { ApiClientError } from "@/api/client";
 
-export function getApiErrorMessage(error: unknown, fallbackMessage: string) {
+export function getFormErrorMessage(error: unknown, fallbackMessage: string) {
   if (error instanceof ApiClientError) {
     return error.message;
   }
@@ -14,7 +14,7 @@ export function getApiErrorMessage(error: unknown, fallbackMessage: string) {
   return fallbackMessage;
 }
 
-export function applyApiFormErrors<TFieldValues extends FieldValues>(
+export function applyFormApiErrors<TFieldValues extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<TFieldValues>,
 ) {
@@ -22,7 +22,7 @@ export function applyApiFormErrors<TFieldValues extends FieldValues>(
     return false;
   }
 
-  let hasAppliedFieldErrors = false;
+  let hasFieldErrors = false;
 
   Object.entries(error.fieldErrors).forEach(([fieldName, messages]) => {
     const message = messages?.[0];
@@ -35,8 +35,9 @@ export function applyApiFormErrors<TFieldValues extends FieldValues>(
       type: "server",
       message,
     });
-    hasAppliedFieldErrors = true;
+
+    hasFieldErrors = true;
   });
 
-  return hasAppliedFieldErrors;
+  return hasFieldErrors;
 }

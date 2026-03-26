@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-import { LoadingScreen } from "@/components/common/loading-screen";
 import { useAuth } from "@/features/auth/use-auth";
+import { LoadingScreen } from "@/pages/sharedComponents/loading-screen";
 
 export function PublicRoute() {
   const { isAuthenticated, status } = useAuth();

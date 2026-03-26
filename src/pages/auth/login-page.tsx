@@ -5,28 +5,22 @@ import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { FieldError } from "@/components/common/field-error";
-import { FormAlert } from "@/components/common/form-alert";
-import { AuthShell } from "@/components/layout/auth-shell";
+import { applyFormApiErrors, getFormErrorMessage } from "@/pages/auth/auth-form-utils";
+import { loginFormSchema, type LoginFormValues } from "@/pages/auth/auth-form-schemas";
+import { AuthShell } from "@/pages/auth/components/auth-shell";
+import { FieldError } from "@/pages/sharedComponents/field-error";
+import { FormAlert } from "@/pages/sharedComponents/form-alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  applyApiFormErrors,
-  getApiErrorMessage,
-} from "@/features/auth/auth-errors";
-import {
-  loginFormSchema,
-  type LoginFormValues,
-} from "@/features/auth/auth-schemas";
 import { useAuth } from "@/features/auth/use-auth";
 
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-  const [submitError, setSubmitError] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string>();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -44,12 +38,12 @@ export function LoginPage() {
     setSubmitError(undefined);
 
     try {
-      const result = await login(values);
-      toast.success(result.message);
+      await login(values);
+      toast.success("Sessao iniciada com sucesso.");
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      const hasFieldErrors = applyApiFormErrors(error, form.setError);
-      const message = getApiErrorMessage(error, "Unable to sign in right now.");
+      const hasFieldErrors = applyFormApiErrors(error, form.setError);
+      const message = getFormErrorMessage(error, "Nao foi possivel iniciar sessao.");
 
       if (!hasFieldErrors) {
         setSubmitError(message);
@@ -75,7 +69,7 @@ export function LoginPage() {
     >
       <Card className="bg-card/90 shadow-sm">
         <CardHeader>
-          <CardTitle>Authentication</CardTitle>
+          <CardTitle>Autenticacao</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -108,7 +102,7 @@ export function LoginPage() {
                 id="password"
                 type="password"
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder="A tua password"
                 aria-invalid={Boolean(form.formState.errors.password)}
                 {...form.register("password")}
               />

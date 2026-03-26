@@ -1,8 +1,8 @@
 import { ArrowUpRight, CalendarRange, ClipboardList, Users } from "lucide-react";
 
-import { MetricCard } from "@/components/common/metric-card";
-import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
+import { MetricCard } from "@/pages/sharedComponents/metric-card";
+import { PageHeader } from "@/pages/sharedComponents/page-header";
 import {
   Card,
   CardContent,

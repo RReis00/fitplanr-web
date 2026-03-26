@@ -1,9 +1,9 @@
 import { FileUser, Plus } from "lucide-react";
 import { useParams } from "react-router-dom";
 
-import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/pages/sharedComponents/empty-state";
+import { PageHeader } from "@/pages/sharedComponents/page-header";
 
 export function ClientDetailsPage() {
   const { id } = useParams();

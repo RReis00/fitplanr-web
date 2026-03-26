@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+const API_BASE_URL = import.meta.env.VITE_API_URL?.trim() || "http://localhost:4000/api";
 
 export type ApiSuccessResponse<T> = {
   success: true;
@@ -20,7 +20,6 @@ export class ApiClientError extends Error {
   readonly statusCode: number;
   readonly details?: unknown;
   readonly fieldErrors?: Record<string, string[]>;
-  readonly formErrors?: string[];
 
   constructor(
     message: string,
@@ -28,7 +27,6 @@ export class ApiClientError extends Error {
     options?: {
       details?: unknown;
       fieldErrors?: Record<string, string[]>;
-      formErrors?: string[];
     },
   ) {
     super(message);
@@ -36,7 +34,6 @@ export class ApiClientError extends Error {
     this.statusCode = statusCode;
     this.details = options?.details;
     this.fieldErrors = options?.fieldErrors;
-    this.formErrors = options?.formErrors;
   }
 }
 
@@ -59,29 +56,21 @@ class ApiClient {
     return this.request<T>(path, { ...options, method: "POST", body });
   }
 
-  async patch<T>(path: string, body?: unknown, options?: RequestOptions) {
-    return this.request<T>(path, { ...options, method: "PATCH", body });
-  }
-
-  async delete<T>(path: string, options?: RequestOptions) {
-    return this.request<T>(path, { ...options, method: "DELETE" });
-  }
-
   private async request<T>(path: string, options: RequestOptions = {}) {
     const headers = new Headers(options.headers);
     const token = this.getAccessToken?.();
+
+    headers.set("Accept", "application/json");
 
     if (options.body !== undefined) {
       headers.set("Content-Type", "application/json");
     }
 
-    headers.set("Accept", "application/json");
-
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
 
-    const response = await fetch(`${env.apiBaseUrl}${path}`, {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -100,7 +89,6 @@ class ApiClient {
         {
           details: errorPayload?.details,
           fieldErrors: errorPayload?.issues?.fieldErrors,
-          formErrors: errorPayload?.issues?.formErrors,
         },
       );
     }

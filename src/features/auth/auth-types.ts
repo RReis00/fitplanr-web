@@ -30,7 +30,3 @@ export type RegisterInput = {
 };
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
-
-export type AuthActionResult = {
-  message: string;
-};
